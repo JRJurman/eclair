@@ -1,4 +1,7 @@
-DR.dlopen "boot" if GTK.platform?(:web)
+if GTK.platform?(:web)
+  DR.dlopen "boot"
+  DR.dlopen "canvas"
+end
 DR.dlopen "ext"
 
 ROUTE_VALUES = [
