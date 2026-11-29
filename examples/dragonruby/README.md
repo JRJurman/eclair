@@ -8,4 +8,6 @@ This depends on c-extension support (available in the Indie and Pro tiers of Dra
 
 # Instructions
 
-Copy files to the `/mygame/` directory, keeping the directory structure (app, app-native).
+1. Copy files to the `/mygame/` directory, keeping the directory structure (app, app-native).
+2. Run `./app-native/build-macos.sh` or `./app-native/build-web.sh` from the `/mygame` directory.
+3. Kick off the application / web build

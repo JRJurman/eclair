@@ -1,5 +1,4 @@
 #include <dragonruby.h>
-#include <string.h>
 #include <eclair/eclair.h>
 
 static drb_api_t *drb_api;
@@ -22,16 +21,15 @@ static mrb_value stop(mrb_state *mrb, mrb_value self) {
 static mrb_value set_route(mrb_state *mrb, mrb_value self) {
 	mrb_sym symbol;
   drb_api->mrb_get_args(mrb, "n", &symbol);
-	const char *name = drb_api->mrb_sym_name(mrb, symbol);
 
 	eclair_route route;
-	if (strcmp(name, "off") == 0) {
+	if (symbol == drb_api->mrb_intern_cstr(mrb, "off")) {
 		route = ECLAIR_ROUTE_OFF;
-	} else if (strcmp(name, "prefer_screen_reader") == 0) {
+	} else if (symbol == drb_api->mrb_intern_cstr(mrb, "prefer_screen_reader")) {
 		route = ECLAIR_ROUTE_PREFER_SCREEN_READER;
-	} else if (strcmp(name, "screen_reader_only") == 0) {
+	} else if (symbol == drb_api->mrb_intern_cstr(mrb, "screen_reader_only")) {
 		route = ECLAIR_ROUTE_SCREEN_READER_ONLY;
-	} else if (strcmp(name, "synthesizer_only") == 0) {
+	} else if (symbol == drb_api->mrb_intern_cstr(mrb, "synthesizer_only")) {
 		route = ECLAIR_ROUTE_SYNTHESIZER_ONLY;
 	}
 
@@ -74,6 +72,9 @@ static mrb_value current_output(mrb_state *mrb, mrb_value self) {
 
 static mrb_value backend_name(mrb_state *mrb, mrb_value self) {
 	const char *backend = eclair_backend_name();
+	if (backend == NULL) {
+		return drb_api->mrb_nil_value();
+	}
   return drb_api->mrb_str_new_cstr(mrb, backend);
 }
 

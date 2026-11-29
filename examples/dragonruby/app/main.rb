@@ -1,3 +1,4 @@
+DR.dlopen "boot" if GTK.platform?(:web)
 DR.dlopen "ext"
 
 ROUTE_VALUES = [
