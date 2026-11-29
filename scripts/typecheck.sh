@@ -2,6 +2,7 @@
 set -e
 
 FLAGS="-Wall -Wextra -Wstrict-prototypes -pedantic -fsyntax-only -I./src"
+WEB_FLAGS="-Wall -Wextra -Wstrict-prototypes -fsyntax-only -I./src"
 
 # validate header files are correct for c and c++
 for h in src/*.h; do
@@ -27,16 +28,9 @@ fi
 # validate the web backend (emscripten)
 # NOTE: this requires sourcing emsdk_env.sh from emsdk repo
 if command -v emcc > /dev/null 2>&1; then
-	emcc -std=c99 $FLAGS src/eclair_web.c
+	emcc -std=gnu99 $WEB_FLAGS src/eclair_web.c
 else
 	echo "emcc not found - skipping emscripten check"
-fi
-
-# validate the web backend's js library (node)
-if command -v node > /dev/null 2>&1; then
-	node scripts/weak-typecheck-web.js src/eclair_web.js
-else
-	echo "node not found - skipping js library check"
 fi
 
 # resolve the android sdk and ndk the same way examples/android/build.sh does

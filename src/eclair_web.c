@@ -7,20 +7,20 @@
 
 #if defined(__EMSCRIPTEN__)
 
-// functions we want exposed and available in eclair_web.js
-extern bool eclair_js_sr_speak(const char *utf8, bool interrupt);
-extern bool eclair_js_synth_available(void);
-extern bool eclair_js_synth_speak(const char *utf8, bool interrupt);
-extern bool eclair_js_synth_stop(void);
-extern void eclair_js_synth_set_rate(float rate);
-extern void eclair_js_synth_set_volume(float volume);
+#include <emscripten.h>
 
 /* ---------------------------------------------------------------
  * lifecycle
  * --------------------------------------------------------------- */
 
 bool eclair_platform_init(void) {
-	// nothing to do here, always return true
+	// run this in the main thread
+	MAIN_THREAD_EM_ASM({
+		globalThis.eclairWeb = globalThis.eclairWeb || ({
+			rate: 1.0,
+			volume: 1.0,
+		});
+	});
 	return true;
 }
 
@@ -33,13 +33,22 @@ void eclair_platform_shutdown(void) {
  * --------------------------------------------------------------- */
 
 bool eclair_sr_available(void) {
-	// we can't determine from the browser if a screen reader is running, so by
-	// default we assume one could be running.
-	return true;
+	// check if aria notify is available
+	// (note, this doesn't technically tell us if a screen reader is running, just if we could talk to one)
+	return MAIN_THREAD_EM_ASM_INT({
+		return (typeof document.ariaNotify === "function") ? 1 : 0;
+	});
 }
 
 bool eclair_sr_speak(const char *utf8, bool interrupt) {
-	return eclair_js_sr_speak(utf8, interrupt);
+	return MAIN_THREAD_EM_ASM_INT({
+		try {
+			document.ariaNotify(UTF8ToString($0), { priority: $1 ? "high" : "normal" });
+			return 1;
+		} catch (e) {
+			return 0;
+		}
+	}, utf8, interrupt);
 }
 
 bool eclair_sr_stop(void) {
@@ -56,25 +65,57 @@ const char *eclair_sr_name(void) {
  * --------------------------------------------------------------- */
 
 bool eclair_synth_available(void) {
-	return eclair_js_synth_available();
+	return MAIN_THREAD_EM_ASM_INT({
+		return (typeof speechSynthesis !== "undefined") ? 1 : 0;
+	});
 }
 
 bool eclair_synth_speak(const char *utf8, bool interrupt) {
-	return eclair_js_synth_speak(utf8, interrupt);
+	return MAIN_THREAD_EM_ASM_INT({
+		if (typeof speechSynthesis === "undefined") {
+			return 0;
+		}
+
+		try {
+			if ($1) {
+				speechSynthesis.cancel();
+			}
+
+			var utterance = new SpeechSynthesisUtterance(UTF8ToString($0));
+			utterance.rate = eclairWeb.rate;
+			utterance.volume = eclairWeb.volume;
+
+			speechSynthesis.speak(utterance);
+			return 1;
+		} catch (e) {
+			return 0;
+		}
+	}, utf8, interrupt);
 }
 
 bool eclair_synth_stop(void) {
-	return eclair_js_synth_stop();
+	return MAIN_THREAD_EM_ASM_INT({
+		if (typeof speechSynthesis === "undefined") {
+			return 0;
+		}
+
+		speechSynthesis.cancel();
+		return 1;
+	});
 }
 
 /* SpeechSynthesisUtterance.rate is already a speed multiplier (0.1 to 10, 1.0 is normal),
  * so eclair's range passes straight through (note: measured speeds vary by voice and browser) */
 void eclair_synth_set_rate(float rate) {
-	eclair_js_synth_set_rate(rate);
+	MAIN_THREAD_EM_ASM({
+		globalThis.eclairWeb.rate = $0;
+	}, rate);
 }
 
 void eclair_synth_set_volume(float volume) {
-	eclair_js_synth_set_volume(volume);
+	MAIN_THREAD_EM_ASM({
+		globalThis.eclairWeb.volume = $0;
+	}, volume);
 }
 
 const char *eclair_synth_name(void) {
