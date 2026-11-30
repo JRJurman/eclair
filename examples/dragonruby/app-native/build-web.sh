@@ -3,7 +3,7 @@
 # run from inside mygame folder
 mkdir -p native/emscripten-wasm
 
-# boot.wasm - DragonRuby web workaround, must load before ext
+# boot.wasm - DragonRuby web workaround, must load before eclair
 emcc -Os -sSIDE_MODULE=1 -pthread \
   -isystem ../include \
   app-native/boot.c \
@@ -14,10 +14,10 @@ emcc -Os -sSIDE_MODULE=1 -pthread \
   app-native/canvas.c \
   -o native/emscripten-wasm/canvas.wasm
 
-# ext.wasm - eclair extension
+# eclair.wasm - eclair extension
 emcc -Os -sSIDE_MODULE=1 -pthread -std=gnu99 -DMRB_INT64 \
   -isystem ../include -I app-native \
-  app-native/ext.c \
+  app-native/eclair_bindings.c \
   app-native/eclair/eclair.c \
   app-native/eclair/eclair_web.c \
-  -o native/emscripten-wasm/ext.wasm
+  -o native/emscripten-wasm/eclair.wasm
