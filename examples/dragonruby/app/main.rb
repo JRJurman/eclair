@@ -43,10 +43,10 @@ module Main
     configRows = [
       { label: INSTRUCTIONS },
 
-      { label: "Text", value: args.state.textValue, instructions: "type to update value" },
-      { label: "Route", value: "< #{args.state.routeValue} >", instructions: "press left or right to change" },
-      { label: "Rate", value: "< #{args.state.rateValue} >", instructions: "press left to decrease, right to increase" },
-      { label: "Volume", value: "< #{args.state.volumeValue} >", instructions: "press left to decrease, right to increase" },
+      { label: "Text",    value: args.state.textValue,    instructions: "type to update value" },
+      { label: "Route",   value: args.state.routeValue,   instructions: "press left or right to change",              leftright: true },
+      { label: "Rate",    value: args.state.rateValue,    instructions: "press left to decrease, right to increase",  leftright: true },
+      { label: "Volume",  value: args.state.volumeValue,  instructions: "press left to decrease, right to increase",  leftright: true },
 
       { label: "output", value: "#{FFI::Eclair.current_output}" },
       { label: "backend", value: "#{FFI::Eclair.backend_name}" },
@@ -165,10 +165,14 @@ module Main
       }
 
       if row.value
+        displayValue = row.value
+        if row.leftright
+          displayValue = "< #{row.value} >"
+        end
         args.outputs.labels << {
           x: 150,
           y: 700 - (ROW_MARGIN * rowIndex),
-          text: row.value,
+          text: displayValue,
           size_enum: 6,
           **colorForText(args, rowIndex)
         }
