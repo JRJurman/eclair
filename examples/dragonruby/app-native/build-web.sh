@@ -1,3 +1,5 @@
+# NOTE - this requires emcc (Emscripten gcc/clang-like replacement + linker) 5.0.4
+
 # run from inside mygame folder
 mkdir -p native/emscripten-wasm
 

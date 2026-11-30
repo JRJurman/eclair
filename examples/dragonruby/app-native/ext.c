@@ -31,6 +31,9 @@ static mrb_value set_route(mrb_state *mrb, mrb_value self) {
 		route = ECLAIR_ROUTE_SCREEN_READER_ONLY;
 	} else if (symbol == drb_api->mrb_intern_cstr(mrb, "synthesizer_only")) {
 		route = ECLAIR_ROUTE_SYNTHESIZER_ONLY;
+	} else {
+		// invalid route, do nothing (for now)
+		return drb_api->mrb_nil_value();
 	}
 
 	eclair_set_route(route);

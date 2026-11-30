@@ -9,5 +9,10 @@ This depends on c-extension support (available in the Indie and Pro tiers of Dra
 # Instructions
 
 1. Copy files to the `/mygame/` directory, keeping the directory structure (app, app-native).
-2. Run `./app-native/build-macos.sh` or `./app-native/build-web.sh` from the `/mygame` directory.
+2. Run the build script (`./app-native/build-macos.sh`, `./app-native/build-web.sh`, etc) from the `/mygame` directory.
 3. Kick off the application / web build
+
+### Windows
+
+For windows build, you'll want to include this dll in your app-native folder:
+- `nvdaControllerClient.dll` - https://download.nvaccess.org/releases/stable/
