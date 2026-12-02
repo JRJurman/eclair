@@ -9,5 +9,5 @@ clang-cl	-nologo -LD -MT -W3 -EHsc ^
 					-I ..\include -I app-native ^
 					app-native\eclair_bindings.c app-native\eclair\eclair.c app-native\eclair\eclair_windows.cpp app-native\eclair\nvda\nvda_controller_c.c ^
 					-Fe:native\windows-amd64\eclair.dll ^
-					ole32.lib sapi.lib oleaut32.lib user32.lib uiautomationcore.lib ^
+					ole32.lib sapi.lib oleaut32.lib user32.lib uiautomationcore.lib rpcrt4.lib ^
 					&& del native\windows-amd64\eclair.lib
