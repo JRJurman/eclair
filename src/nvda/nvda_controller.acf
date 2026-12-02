@@ -1,0 +1,14 @@
+/*
+ * eclair - NVDA controller RPC attributes (client side)
+ * Copyright (c) 2026 Jesse Jurman. zlib license - see LICENSE.md
+ */
+
+[
+	implicit_handle(handle_t eclair_nvda_binding)
+]
+interface NvdaController {
+	[comm_status, fault_status] testIfRunning();
+	[comm_status, fault_status] speakText();
+	[comm_status, fault_status] cancelSpeech();
+	[comm_status, fault_status] brailleMessage();
+}

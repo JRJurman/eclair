@@ -1,10 +1,6 @@
 # distributible
 dist
 
-# example resources
-examples/desktop-python/*.dll
-examples/dragonruby/app-native/*.dll
-
 # test harness build output (apk, signing key, intermediates)
 examples/android/build
 

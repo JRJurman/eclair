@@ -7,8 +7,8 @@
 #define ECLAIR_H
 
 #define ECLAIR_VERSION_MAJOR 0
-#define ECLAIR_VERSION_MINOR 3
-#define ECLAIR_VERSION_PATCH 3
+#define ECLAIR_VERSION_MINOR 4
+#define ECLAIR_VERSION_PATCH 0
 
 #include <stdbool.h>
 
